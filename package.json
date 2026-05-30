@@ -1,0 +1,16 @@
+{
+  "name": "fba-manager",
+  "version": "1.0.0",
+  "description": "跨境备货库存智能模拟系统",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["fba", "inventory", "simulation"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
