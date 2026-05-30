@@ -1,6 +1,9 @@
 // 保存当前模拟到历史记录
+import { t, getLang } from './i18n.js';
+
 export function saveToHistory(state) {
-  const name = state.simulationName || `模拟 ${new Date().toLocaleString()}`;
+  const currentLang = getLang();
+  const name = state.simulationName || `${t('simNum', { num: new Date().toLocaleString() })}`;
   const record = {
     id: Date.now(),
     name,
@@ -72,7 +75,7 @@ export function renderWelcomeHistory(state) {
   const container = document.getElementById('welcomeHistoryList');
   if (container) {
     if (state.history.length === 0) {
-      container.innerHTML = '<div style="color:#999;font-size:13px;text-align:center;padding:16px;">暂无历史模拟</div>';
+      container.innerHTML = `<div style="color:#999;font-size:13px;text-align:center;padding:16px;">${t('noHistoryYet')}</div>`;
     } else {
       container.innerHTML = state.history.map(record => {
         const savedDate = new Date(record.savedAt);

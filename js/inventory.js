@@ -1,5 +1,6 @@
 import { getDateForDay } from './utils.js';
 import { getSalesCurve } from './sales.js';
+import { t } from './i18n.js';
 
 // 库存计算
 export function calcInventory(state) {
@@ -35,7 +36,7 @@ export function drawInventoryChart(state) {
       labels,
       datasets: [
         {
-          label: '库存量',
+          label: t('inventory'),
           data: stock,
           borderColor: '#2e7d32',
           backgroundColor: 'rgba(46,125,50,.08)',
@@ -43,10 +44,10 @@ export function drawInventoryChart(state) {
           tension: 0.3,
           pointRadius: 0,
           borderWidth: 2,
-          order: 2,
+          order: 3,
         },
         {
-          label: '日销量（动态）',
+          label: t('dailySalesDynamic'),
           data: [state.initialStock, ...dailySales],
           borderColor: '#ff9800',
           borderDash: [4, 3],
@@ -54,8 +55,19 @@ export function drawInventoryChart(state) {
           pointRadius: 0,
           fill: false,
           tension: 0.3,
-          order: 1,
+          order: 2,
           yAxisID: 'y1',
+        },
+        {
+          label: t('minStock'),
+          data: Array(state.totalDays + 1).fill(state.minStock || 0),
+          borderColor: '#e53935',
+          borderDash: [6, 4],
+          borderWidth: 2,
+          pointRadius: 0,
+          fill: false,
+          tension: 0,
+          order: 1,
         },
       ],
     },
@@ -69,7 +81,7 @@ export function drawInventoryChart(state) {
           callbacks: {
             title(ctx) {
               const day = parseInt(ctx[0].label);
-              return `${getDateForDay(day, state.startDate)} (第 ${day} 天)`;
+              return `${getDateForDay(day, state.startDate)} (${t('day', { n: day })})`;
             },
             label(ctx) {
               const v = Math.round(ctx.raw);
@@ -79,15 +91,15 @@ export function drawInventoryChart(state) {
         },
       },
       scales: {
-        x: { title: { display: true, text: '天数' }, grid: { color: '#f0f0f0' } },
+        x: { title: { display: true, text: t('days') }, grid: { color: '#f0f0f0' } },
         y: {
-          title: { display: true, text: '库存量' },
+          title: { display: true, text: t('inventory') },
           beginAtZero: true,
           grid: { color: '#f0f0f0' },
         },
         y1: {
           position: 'right',
-          title: { display: true, text: '日销量' },
+          title: { display: true, text: t('dailySales') },
           beginAtZero: true,
           grid: { display: false },
         },

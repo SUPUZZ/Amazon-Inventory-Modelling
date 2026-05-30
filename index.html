@@ -3,28 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>跨境备货库存智能模拟系统</title>
+  <title>备货模拟系统</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <div class="header">
-    <span>跨境备货库存智能模拟系统</span>
+    <span data-i18n="systemName">备货模拟系统</span>
     <div class="header-right">
-      <button class="header-btn add" id="newSimBtn">+ 新建模拟</button>
+      <button class="lang-btn" id="langBtn">EN</button>
+      <button class="header-btn add" id="newSimBtn" data-i18n="newSimulation">+ 新建模拟</button>
     </div>
   </div>
 
   <div class="welcome-page" id="welcomePage">
     <div class="welcome-content">
-      <h1>跨境备货库存智能模拟系统</h1>
-      <p class="welcome-desc">快速创建您的库存模拟计划，优化备货策略</p>
+      <h1 data-i18n="welcomeTitle">备货模拟系统</h1>
+      <p class="welcome-desc" data-i18n="welcomeDesc">快速创建您的库存模拟计划，优化备货策略</p>
       <div class="welcome-input-wrapper">
-        <input type="text" id="welcomeNameInput" class="welcome-input" placeholder="请输入模拟名称，比如：618备货计划">
-        <button class="welcome-btn" id="createSimBtn">创建模拟</button>
+        <input type="text" id="welcomeNameInput" class="welcome-input" data-i18n-placeholder="welcomePlaceholder" placeholder="请输入模拟名称，比如：618备货计划">
+        <button class="welcome-btn" id="createSimBtn" data-i18n="createBtn">创建模拟</button>
       </div>
       <div class="welcome-history">
-        <h3>或选择历史模拟</h3>
+        <h3 data-i18n="orSelectHistory">或选择历史模拟</h3>
         <div class="welcome-history-list" id="welcomeHistoryList"></div>
       </div>
     </div>
@@ -32,94 +33,96 @@
 
   <div class="container" id="simContainer" style="display:none;">
     <div class="card">
-      <div class="card-title">基础设置 & 销量曲线模型</div>
+      <div class="card-title" data-i18n="basicSettings">基础设置 & 销量曲线模型</div>
       <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;">
         <div class="settings-row">
           <div class="setting-item">
-            <label>模拟开始日期</label>
+            <label data-i18n="startDate">模拟开始日期</label>
             <input type="date" id="startDate">
           </div>
           <div class="setting-item">
-            <label>初始库存</label>
+            <label data-i18n="initialStock">初始库存</label>
             <input type="number" id="initStock" value="1000" min="0" step="100">
           </div>
           <div class="setting-item">
-            <label>总周期（天）</label>
+            <label data-i18n="totalDays">总周期（天）</label>
             <input type="number" id="totalDays" value="60" min="7" max="365">
           </div>
           <div class="setting-item">
-            <label>日均销量基准</label>
+            <label data-i18n="baseSales">日均销量基准</label>
             <input type="number" id="baseSales" value="50" min="1" step="5">
           </div>
           <div class="setting-item">
-            <label>销量倍数</label>
+            <label data-i18n="salesMultiplier">销量倍数</label>
             <input type="number" id="salesMultiplier" value="1.0" min="0.1" step="0.1">
           </div>
         </div>
         <div style="border-left:1px solid #eee;padding-left:24px;">
-          <div style="font-size:12px;color:#888;margin-bottom:8px;font-weight:500;">销量变化模型</div>
+          <div style="font-size:12px;color:#888;margin-bottom:8px;font-weight:500;" data-i18n="salesModel">销量变化模型</div>
           <div class="model-selector" id="modelSelector">
             <label class="model-option">
               <input type="radio" name="salesModel" value="linear" checked>
               <span class="model-label">
                 <canvas class="model-preview" data-model="linear" width="80" height="40"></canvas>
-                匀速
+                <span data-i18n="linear">匀速</span>
               </span>
             </label>
             <label class="model-option">
               <input type="radio" name="salesModel" value="slow-fast">
               <span class="model-label">
                 <canvas class="model-preview" data-model="slow-fast" width="80" height="40"></canvas>
-                慢 → 快
+                <span data-i18n="slowFast">慢 → 快</span>
               </span>
             </label>
             <label class="model-option">
               <input type="radio" name="salesModel" value="fast-slow">
               <span class="model-label">
                 <canvas class="model-preview" data-model="fast-slow" width="80" height="40"></canvas>
-                快 → 慢
+                <span data-i18n="fastSlow">快 → 慢</span>
               </span>
             </label>
             <label class="model-option">
               <input type="radio" name="salesModel" value="middle-bulge">
               <span class="model-label">
                 <canvas class="model-preview" data-model="middle-bulge" width="80" height="40"></canvas>
-                中间凸起
+                <span data-i18n="middleBulge">中间凸起</span>
               </span>
             </label>
           </div>
         </div>
       </div>
       <div class="history-section" style="margin-top:12px;">
-        <span class="history-label">历史模拟：</span>
+        <span class="history-label" data-i18n="historySim">历史模拟：</span>
         <div class="history-list" id="historyList"></div>
-        <button class="save-btn" id="saveBtn">保存当前模拟</button>
+        <button class="save-btn" id="saveBtn" data-i18n="saveCurrent">保存当前模拟</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">多批次补货甘特图（可拖动）</div>
+      <div class="card-title" data-i18n="ganttTitle">多批次补货甘特图（可拖动）</div>
       <div class="legend">
-        <div class="legend-item"><span class="legend-dot transit"></span> 在途（无入库）</div>
-        <div class="legend-item"><span class="legend-dot warehouse"></span> 入库（每日加库存）</div>
-        <div class="legend-item" style="margin-left:12px;color:#999;">💡 拖动色块调整补货开始时间</div>
+        <div class="legend-item"><span class="legend-dot transit"></span> <span data-i18n="transit">在途（无入库）</span></div>
+        <div class="legend-item"><span class="legend-dot warehouse"></span> <span data-i18n="warehouse">入库（每日加库存）</span></div>
+        <div class="legend-item" style="margin-left:12px;color:#999;" data-i18n="dragTip">💡 拖动色块调整补货开始时间</div>
       </div>
       <div class="gantt-wrapper" id="ganttWrapper">
         <div class="gantt-labels" id="ganttLabels"></div>
         <div class="gantt-timeline" id="ganttTimeline"></div>
       </div>
       <div style="margin-top:10px;display:flex;gap:8px;">
-        <button class="add-batch-btn" id="addBatchBtn">+ 新增补货批次</button>
-        <button class="export-plan-btn" id="exportPlanBtn">📋 输出补货计划</button>
+        <button class="add-batch-btn" id="addBatchBtn" data-i18n="addBatch">+ 新增补货批次</button>
+        <button class="add-batch-btn" id="aiReplenishBtn" data-i18n="aiReplenishment">🤖 AI补货</button>
+        <button class="add-batch-btn" id="clearBatchesBtn" data-i18n="clearAll">🗑 清空补货</button>
+        <button class="export-plan-btn" id="exportPlanBtn" data-i18n="exportPlan">📋 输出补货计划</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">实时库存折线图</div>
+      <div class="card-title" data-i18n="inventoryTitle">实时库存折线图</div>
       <div class="chart-container">
         <canvas id="inventoryChart"></canvas>
       </div>
-      <div style="font-size:11px;color:#999;margin-top:8px;">
+      <div style="font-size:11px;color:#999;margin-top:8px;" data-i18n="inventoryFormula">
         公式：当日库存 = MAX(前一天库存 + 当日入库总量 − 当日动态销量, 0)
       </div>
     </div>
@@ -127,37 +130,51 @@
 
   <div class="modal-overlay" id="addModal" style="display:none;">
     <div class="modal">
-      <h3>新增补货批次</h3>
-      <div class="modal-row"><label>补货数量</label><input type="number" id="addQty" min="1" value="60"></div>
-      <div class="modal-row"><label>在途天数</label><input type="number" id="addTransit" min="1" value="20"></div>
-      <div class="modal-row"><label>入库天数</label><input type="number" id="addWarehouse" min="1" value="10"></div>
+      <h3 data-i18n="addBatchTitle">新增补货批次</h3>
+      <div class="modal-row"><label data-i18n="qty">补货数量</label><input type="number" id="addQty" min="1" value="60"></div>
+      <div class="modal-row"><label data-i18n="transitDays">在途天数</label><input type="number" id="addTransit" min="1" value="20"></div>
+      <div class="modal-row"><label data-i18n="warehouseDays">入库天数</label><input type="number" id="addWarehouse" min="1" value="10"></div>
       <div class="modal-actions">
-        <button class="btn-cancel" id="addModalCancel">取消</button>
-        <button class="btn-primary" id="addModalSave">保存</button>
+        <button class="btn-cancel" id="addModalCancel" data-i18n="cancel">取消</button>
+        <button class="btn-primary" id="addModalSave" data-i18n="save">保存</button>
       </div>
     </div>
   </div>
 
   <div class="modal-overlay" id="editModal" style="display:none;">
     <div class="modal">
-      <h3>编辑补货批次</h3>
-      <div class="modal-row"><label>补货数量</label><input type="number" id="editQty" min="1"></div>
-      <div class="modal-row"><label>在途天数</label><input type="number" id="editTransit" min="1"></div>
-      <div class="modal-row"><label>入库天数</label><input type="number" id="editWarehouse" min="1"></div>
+      <h3 data-i18n="editBatchTitle">编辑补货批次</h3>
+      <div class="modal-row"><label data-i18n="qty">补货数量</label><input type="number" id="editQty" min="1"></div>
+      <div class="modal-row"><label data-i18n="transitDays">在途天数</label><input type="number" id="editTransit" min="1"></div>
+      <div class="modal-row"><label data-i18n="warehouseDays">入库天数</label><input type="number" id="editWarehouse" min="1"></div>
       <input type="hidden" id="editBatchId">
       <div class="modal-actions">
-        <button class="btn-cancel" id="modalCancel">取消</button>
-        <button class="btn-primary" id="modalSave">保存</button>
+        <button class="btn-cancel" id="modalCancel" data-i18n="cancel">取消</button>
+        <button class="btn-primary" id="modalSave" data-i18n="save">保存</button>
       </div>
     </div>
   </div>
 
   <div class="modal-overlay" id="planModal" style="display:none;">
     <div class="modal plan-modal">
-      <h3>📋 补货计划</h3>
+      <h3 data-i18n="planTitle">📋 补货计划</h3>
       <div class="plan-content" id="planContent"></div>
       <div class="modal-actions">
-        <button class="btn-primary" id="planModalClose">关闭</button>
+        <button class="btn-primary" id="planModalClose" data-i18n="close">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="aiReplenishModal" style="display:none;">
+    <div class="modal">
+      <h3 data-i18n="aiReplenishmentTitle">AI智能补货</h3>
+      <div class="modal-row">
+        <label data-i18n="minStock">最低库存</label>
+        <input type="number" id="minStockInput" min="0" value="100">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="aiReplenishCancel" data-i18n="cancel">取消</button>
+        <button class="btn-primary" id="aiReplenishGenerate" data-i18n="generate">生成补货计划</button>
       </div>
     </div>
   </div>

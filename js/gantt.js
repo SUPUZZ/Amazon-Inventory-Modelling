@@ -1,4 +1,5 @@
 import { getDateForDay } from './utils.js';
+import { t } from './i18n.js';
 
 // 绘制甘特图
 export function drawGantt(state) {
@@ -6,12 +7,12 @@ export function drawGantt(state) {
   const timelineEl = document.getElementById('ganttTimeline');
   const totalWidth = (state.totalDays + 1) * state.PX_PER_DAY;
 
-  labelsEl.innerHTML = `<div class="gantt-label-header">批次</div>` +
+  labelsEl.innerHTML = `<div class="gantt-label-header">${t('batch')}</div>` +
     state.batches.map(b => `
       <div class="gantt-label-row">
         <span>${b.name}</span>
-        <button class="batch-edit-btn" data-id="${b.id}" title="编辑">✎</button>
-        <button class="batch-del-btn" data-id="${b.id}" title="删除">×</button>
+        <button class="batch-edit-btn" data-id="${b.id}" title="${t('edit')}">✎</button>
+        <button class="batch-del-btn" data-id="${b.id}" title="${t('delete')}">×</button>
         <span class="batch-info">×${b.quantity} | 途${b.transitDays}d 入${b.warehouseDays}d</span>
       </div>
     `).join('');
@@ -38,10 +39,10 @@ export function drawGantt(state) {
           <div class="bar-group" data-id="${b.id}"
                style="left:${left}px; width:${transitW + warehouseW}px;">
             <div class="bar-transit" style="width:${Math.max(transitW, 80)}px;">
-              在途 ${b.transitDays}天
+              ${t('inTransit', { days: b.transitDays })}
             </div>
             <div class="bar-warehouse" style="width:${Math.max(warehouseW, 80)}px;">
-              入库 ${b.warehouseDays}天
+              ${t('inWarehouse', { days: b.warehouseDays })}
             </div>
           </div>
         </div>`;
@@ -71,7 +72,7 @@ export function setupGanttEvents(state, updateAllCallback) {
       const tooltip = document.getElementById('dayTooltip');
       const tooltipText = document.getElementById('dayTooltipText');
       const dateStr = getDateForDay(day, state.startDate);
-      tooltipText.textContent = `${dateStr} (第 ${day} 天)`;
+      tooltipText.textContent = `${dateStr} (${t('day', { n: day })})`;
       tooltip.style.left = `${day * state.PX_PER_DAY + state.PX_PER_DAY/2}px`;
       tooltip.style.top = '36px';
       tooltip.style.transform = 'translateX(-50%)';

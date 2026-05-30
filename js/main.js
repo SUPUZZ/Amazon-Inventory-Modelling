@@ -4,6 +4,8 @@ import { drawInventoryChart } from './inventory.js';
 import { drawGantt, setupGanttEvents } from './gantt.js';
 import { saveToHistory, loadFromHistory, deleteFromHistory, loadSavedHistory, renderHistory, renderWelcomeHistory } from './history.js';
 import { getDateForDay } from './utils.js';
+import { t, setLang, getLang, updateAllTexts, toggleLang, setOnLanguageChange } from './i18n.js';
+import { generateAIReplenishment } from './ai_replenishment.js';
 
 // 显示欢迎页面
 function showWelcomePage() {
@@ -24,7 +26,7 @@ function generateReplenishmentPlan() {
   const batches = AppState.batches;
   
   if (batches.length === 0) {
-    planContent.innerHTML = '<div class="plan-no-data">暂无补货计划，请先添加补货批次</div>';
+    planContent.innerHTML = `<div class="plan-no-data">${t('planNoData')}</div>`;
     document.getElementById('planModal').style.display = 'flex';
     return;
   }
@@ -36,13 +38,13 @@ function generateReplenishmentPlan() {
     <table class="plan-table">
       <thead>
         <tr>
-          <th>序号</th>
-          <th>补货名称</th>
-          <th>开始时间</th>
-          <th>在途天数</th>
-          <th>到货时间</th>
-          <th>入库天数</th>
-          <th>补货数量</th>
+          <th>${t('seq')}</th>
+          <th>${t('batchName')}</th>
+          <th>${t('startTime')}</th>
+          <th>${t('transitDays')}</th>
+          <th>${t('arrivalTime')}</th>
+          <th>${t('warehouseDays')}</th>
+          <th>${t('qty')}</th>
         </tr>
       </thead>
       <tbody>
@@ -72,7 +74,7 @@ function generateReplenishmentPlan() {
   const totalQuantity = sortedBatches.reduce((sum, b) => sum + b.quantity, 0);
   const summaryHtml = `
     <div class="plan-summary">
-      共 ${sortedBatches.length} 个补货批次，总计 ${totalQuantity} 件货物
+      ${t('totalBatches', { count: sortedBatches.length, qty: totalQuantity })}
     </div>
   `;
   
@@ -92,7 +94,7 @@ function updateAll() {
 function newSimulation(options = {}) {
   try {
     const { askConfirm = true, simName = '' } = options;
-    if (askConfirm && !confirm('确定要新建模拟吗？当前未保存的内容将丢失。')) {
+    if (askConfirm && !confirm(t('confirmNew'))) {
       return;
     }
     AppState.initialStock = 1000;
@@ -103,9 +105,13 @@ function newSimulation(options = {}) {
     AppState.startDate = new Date().toISOString().split('T')[0];
     AppState.simulationName = simName;
     AppState.batches = [
-      { id: 1, name: '补货批次1', startDay: 8, transitDays: 20, warehouseDays: 10, quantity: 60 },
-      { id: 2, name: '补货批次2', startDay: 40, transitDays: 20, warehouseDays: 10, quantity: 60 },
+      { id: 1, name: t('replenishmentBatch', { num: 1 }), startDay: 8, transitDays: 20, warehouseDays: 10, quantity: 60 },
+      { id: 2, name: t('replenishmentBatch', { num: 2 }), startDay: 40, transitDays: 20, warehouseDays: 10, quantity: 60 },
     ];
+    AppState.batches.sort((a, b) => a.startDay - b.startDay);
+    AppState.batches.forEach((batch, index) => {
+      batch.name = t('replenishmentBatch', { num: index + 1 });
+    });
     AppState.nextId = 4;
     document.getElementById('initStock').value = AppState.initialStock;
     document.getElementById('totalDays').value = AppState.totalDays;
@@ -128,15 +134,36 @@ function createSimulation() {
   const nameInput = document.getElementById('welcomeNameInput');
   const simName = nameInput.value.trim();
   if (!simName) {
-    alert('请输入模拟名称');
+    alert(t('enterSimName'));
     nameInput.focus();
     return;
   }
   newSimulation({ askConfirm: false, simName: simName, focusName: true });
 }
 
+// 更新所有批次名称
+function updateAllBatchNames() {
+  AppState.batches.forEach((batch, index) => {
+    batch.name = t('replenishmentBatch', { num: index + 1 });
+  });
+}
+
 // 初始化事件绑定
 function initEventBindings() {
+  // 设置语言切换回调
+  setOnLanguageChange(() => {
+    updateAllBatchNames();
+    updateAll();
+  });
+  
+  // 语言切换按钮
+  const langBtn = document.getElementById('langBtn');
+  langBtn.textContent = getLang() === 'zh' ? 'EN' : '中';
+  langBtn.addEventListener('click', () => {
+    const newLang = toggleLang();
+    langBtn.textContent = newLang === 'zh' ? 'EN' : '中';
+  });
+  
   // 欢迎页面事件
   document.getElementById('welcomeNameInput').addEventListener('keypress', e => {
     if (e.key === 'Enter') {
@@ -192,7 +219,6 @@ function initEventBindings() {
   });
 
   document.getElementById('saveBtn').addEventListener('click', () => saveToHistory(AppState));
-  document.getElementById('newSimBtn').addEventListener('click', newSimulation);
 
   // 输出补货计划按钮
   document.getElementById('exportPlanBtn').addEventListener('click', generateReplenishmentPlan);
@@ -222,7 +248,7 @@ function initEventBindings() {
     const warehouseDays = parseInt(document.getElementById('addWarehouse').value) || 10;
     AppState.batches.push({
       id,
-      name: `补货批次${AppState.batches.length + 1}`,
+      name: t('replenishmentBatch', { num: AppState.batches.length + 1 }),
       startDay: Math.min(Math.floor(AppState.totalDays * 0.3), AppState.totalDays - transitDays - warehouseDays - 1),
       transitDays,
       warehouseDays,
@@ -255,6 +281,47 @@ function initEventBindings() {
       document.getElementById('editModal').style.display = 'none';
     }
   });
+  
+  // AI 补货功能
+  document.getElementById('aiReplenishBtn').addEventListener('click', () => {
+    document.getElementById('aiReplenishModal').style.display = 'flex';
+  });
+  document.getElementById('aiReplenishCancel').addEventListener('click', () => {
+    document.getElementById('aiReplenishModal').style.display = 'none';
+  });
+  document.getElementById('aiReplenishModal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) {
+      document.getElementById('aiReplenishModal').style.display = 'none';
+    }
+  });
+  document.getElementById('aiReplenishGenerate').addEventListener('click', () => {
+    const minStock = parseInt(document.getElementById('minStockInput').value) || 0;
+    const result = generateAIReplenishment(AppState, minStock);
+    
+    if (result.success) {
+      AppState.batches = result.batches;
+      AppState.nextId = result.nextId;
+      document.getElementById('aiReplenishModal').style.display = 'none';
+      updateAll();
+      
+      if (result.addedCount > 0) {
+        alert(`成功添加 ${result.addedCount} 个补货批次！`);
+      } else {
+        alert('库存已经满足最低要求，无需额外补货！');
+      }
+    } else {
+      alert(result.message);
+    }
+  });
+  
+  // 清空补货按钮
+  document.getElementById('clearBatchesBtn').addEventListener('click', () => {
+    if (AppState.batches.length === 0) return;
+    if (confirm(t('confirmNew'))) {
+      AppState.batches = [];
+      updateAll();
+    }
+  });
 
   const historyList = document.getElementById('historyList');
   historyList.addEventListener('click', e => {
@@ -270,15 +337,13 @@ function initEventBindings() {
     }
   });
 
-  // 点击新建模拟按钮时，确认后显示欢迎页面
+  // 点击新建模拟按钮时，显示欢迎页面
   document.getElementById('newSimBtn').addEventListener('click', () => {
-    if (confirm('确定要新建模拟吗？当前未保存的内容将丢失。')) {
-      document.getElementById('welcomeNameInput').value = '';
-      showWelcomePage();
-      setTimeout(() => {
-        document.getElementById('welcomeNameInput').focus();
-      }, 100);
-    }
+    document.getElementById('welcomeNameInput').value = '';
+    showWelcomePage();
+    setTimeout(() => {
+      document.getElementById('welcomeNameInput').focus();
+    }, 100);
   });
 }
 
@@ -293,6 +358,8 @@ window.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
       document.getElementById('welcomeNameInput').focus();
     }, 100);
+    // 更新所有文本（根据保存的语言偏好）
+    updateAllTexts();
   } catch (e) {
     console.error('初始化错误:', e);
   }
